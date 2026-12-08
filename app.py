@@ -5,8 +5,9 @@ import time
 import plotly.graph_objects as go
 import pandas as pd
 
+# --- 1. PAGE SETUP & CLEAN MEDICAL THEME ---
 st.set_page_config(
-    page_title="Smart Hospital Emergency Navigation AI",
+    page_title="MedNav AI | Hospital Emergency Navigation",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -14,394 +15,363 @@ st.set_page_config(
 
 st.markdown("""
     <style>
-    .main { background-color: #f8fafc; }
-    .stMetric {
+    /* Clean Modern Typography & Spacing */
+    .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
+    
+    /* Sleek KPI Metric Cards */
+    div[data-testid="stMetric"] {
         background-color: #ffffff;
-        padding: 15px;
+        border: 1px solid #e2e8f0;
+        padding: 14px 18px;
         border-radius: 10px;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-        border-left: 5px solid #0284c7;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .console-box {
-        background-color: #0f172a;
-        color: #38bdf8;
-        font-family: 'Courier New', monospace;
-        padding: 15px;
+    
+    /* Clean Log Feed */
+    .log-panel {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
         border-radius: 10px;
-        height: 290px;
+        padding: 14px;
+        height: 270px;
         overflow-y: auto;
+        font-family: 'Segoe UI', sans-serif;
         font-size: 13px;
-        line-height: 1.6;
-        border: 2px solid #334155;
+        line-height: 1.7;
     }
-    .log-visit { color: #facc15; }
-    .log-reject { color: #f87171; font-weight: bold; }
-    .log-accept { color: #4ade80; font-weight: bold; }
-    .log-info { color: #94a3b8; }
+    .badge-visit { background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+    .badge-reject { background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+    .badge-goal { background: #dcfce7; color: #166534; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+    .badge-move { background: #e0f2fe; color: #075985; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
     </style>
 """, unsafe_allow_html=True)
 
-NODES = {
-    "Main Entrance": (8, 12),
-    "Reception & Triage": (28, 12),
-    "Emergency Ward (ER)": (50, 12),
-    "Ambulance Bay": (74, 12),
-    "Pharmacy": (28, 35),
-    "Central Corridor A": (50, 35),
-    "Radiology & X-Ray": (76, 35),
-    "Pathology Lab": (28, 60),
-    "Central Corridor B": (50, 60),
-    "ICU": (76, 60),
-    "Cardiology Ward": (50, 80),
-    "Operation Theater (OT)": (88, 76)
+# --- 2. CLEAN ORTHOGONAL HOSPITAL GRID (3x4 Spacious Layout) ---
+ROOMS = {
+    "Main Entrance":        {"pos": (14, 16), "icon": "🚪", "label": "Entrance"},
+    "Reception & Triage":   {"pos": (38, 16), "icon": "📋", "label": "Reception"},
+    "Emergency Ward (ER)":  {"pos": (62, 16), "icon": "🚨", "label": "Emergency"},
+    "Ambulance Bay":        {"pos": (86, 16), "icon": "🚑", "label": "Ambulance"},
+    
+    "Pharmacy":             {"pos": (14, 48), "icon": "💊", "label": "Pharmacy"},
+    "Central Corridor A":   {"pos": (38, 48), "icon": "🧭", "label": "Hub A"},
+    "Radiology & X-Ray":    {"pos": (62, 48), "icon": "🩻", "label": "Radiology"},
+    "ICU":                  {"pos": (86, 48), "icon": "💓", "label": "ICU"},
+    
+    "Pathology Lab":        {"pos": (14, 80), "icon": "🔬", "label": "Lab"},
+    "Central Corridor B":   {"pos": (38, 80), "icon": "🧭", "label": "Hub B"},
+    "Cardiology Ward":      {"pos": (62, 80), "icon": "❤️", "label": "Cardiology"},
+    "Operation Theater":    {"pos": (86, 80), "icon": "🏥", "label": "Surgery (OT)"}
 }
 
 SERVICE_MAP = {
-    "General Checkup / Help Desk": "Reception & Triage",
+    "General Help / Registration": "Reception & Triage",
     "Critical Trauma / Emergency": "Emergency Ward (ER)",
-    "Medicines / Prescription": "Pharmacy",
+    "Medicines / Pharmacy": "Pharmacy",
     "X-Ray / MRI / CT Scan": "Radiology & X-Ray",
-    "Blood Test / Diagnostics": "Pathology Lab",
+    "Blood Test / Pathology": "Pathology Lab",
     "Intensive Care (ICU)": "ICU",
-    "Emergency Surgery (OT)": "Operation Theater (OT)",
+    "Emergency Surgery (OT)": "Operation Theater",
     "Heart / Cardiac Care": "Cardiology Ward",
     "Ambulance Exit": "Ambulance Bay"
 }
 
+# Pure Horizontal & Vertical Hallways (No messy diagonal lines)
 EDGES = [
     ("Main Entrance", "Reception & Triage", 15),
     ("Reception & Triage", "Emergency Ward (ER)", 20),
     ("Emergency Ward (ER)", "Ambulance Bay", 20),
-    ("Reception & Triage", "Pharmacy", 20),
-    ("Emergency Ward (ER)", "Central Corridor A", 20),
-    ("Pharmacy", "Central Corridor A", 20),
-    ("Central Corridor A", "Radiology & X-Ray", 25),
-    ("Pharmacy", "Pathology Lab", 25),
-    ("Central Corridor A", "Central Corridor B", 25),
-    ("Radiology & X-Ray", "ICU", 25),
-    ("Pathology Lab", "Central Corridor B", 20),
-    ("Central Corridor B", "ICU", 25),
-    ("Central Corridor B", "Cardiology Ward", 20),
-    ("ICU", "Operation Theater (OT)", 22),
-    ("Cardiology Ward", "Operation Theater (OT)", 40),
-    ("Ambulance Bay", "Radiology & X-Ray", 22)
+    
+    ("Pharmacy", "Central Corridor A", 18),
+    ("Central Corridor A", "Radiology & X-Ray", 22),
+    ("Radiology & X-Ray", "ICU", 22),
+    
+    ("Pathology Lab", "Central Corridor B", 18),
+    ("Central Corridor B", "Cardiology Ward", 22),
+    ("Cardiology Ward", "Operation Theater", 25),
+    
+    ("Main Entrance", "Pharmacy", 20),
+    ("Reception & Triage", "Central Corridor A", 20),
+    ("Emergency Ward (ER)", "Radiology & X-Ray", 20),
+    ("Ambulance Bay", "ICU", 25),
+    
+    ("Pharmacy", "Pathology Lab", 22),
+    ("Central Corridor A", "Central Corridor B", 20),
+    ("Radiology & X-Ray", "Cardiology Ward", 22),
+    ("ICU", "Operation Theater", 22)
 ]
 
-def get_all_neighbors(node):
-    neighbors = []
+def get_neighbors(node):
+    res = []
     for u, v, w in EDGES:
-        if u == node:
-            neighbors.append((v, w))
-        elif v == node:
-            neighbors.append((u, w))
-    return neighbors
+        if u == node: res.append((v, w))
+        elif v == node: res.append((u, w))
+    return res
 
-def heuristic(node_a, node_b):
-    x1, y1 = NODES[node_a]
-    x2, y2 = NODES[node_b]
+def heuristic(a, b):
+    x1, y1 = ROOMS[a]["pos"]
+    x2, y2 = ROOMS[b]["pos"]
     return round(math.hypot(x2 - x1, y2 - y1), 1)
 
-def a_star_with_trace(start, goal, blocked_corridors):
-    start_time = time.perf_counter()
-    open_set = []
-    heapq.heappush(open_set, (0, start))
+# --- 3. A* & DIJKSTRA ENGINES ---
+def a_star_trace(start, goal, blocked):
+    t0 = time.perf_counter()
+    pq = [(0, start)]
     came_from = {}
-    g_score = {node: float('inf') for node in NODES}
-    g_score[start] = 0
-    visited_nodes = []
-    rejected_edges = []
-    trace_steps = []
+    g = {n: float('inf') for n in ROOMS}
+    g[start] = 0
+    visited, rejected, steps = [], [], []
 
-    init_msg = f"<span class='log-info'>[INIT] Start: <b>{start}</b> | Goal: <b>{goal}</b></span>"
-    trace_steps.append({
-        "current": start,
-        "visited": list(visited_nodes),
-        "rejected": list(rejected_edges),
-        "path": [],
-        "log": init_msg
+    steps.append({
+        "curr": start, "vis": [], "rej": [], "path": [],
+        "msg": f"<span class='badge-move'>START</span> Agent initialized at <b>{start}</b>"
     })
 
-    while open_set:
-        _, current = heapq.heappop(open_set)
-        if current in visited_nodes:
+    while pq:
+        _, curr = heapq.heappop(pq)
+        if curr in visited:
             continue
-        visited_nodes.append(current)
-        h_val = heuristic(current, goal)
-        visit_msg = f"<span class='log-visit'>[VISITING] <b>{current}</b> (g={g_score[current]}m, h={h_val}m)</span>"
-        trace_steps.append({
-            "current": current,
-            "visited": list(visited_nodes),
-            "rejected": list(rejected_edges),
-            "path": [],
-            "log": visit_msg
+        visited.append(curr)
+        
+        steps.append({
+            "curr": curr, "vis": list(visited), "rej": list(rejected), "path": [],
+            "msg": f"<span class='badge-visit'>VISIT</span> Checking <b>{ROOMS[curr]['label']}</b> (Cost: {g[curr]}m)"
         })
 
-        if current == goal:
+        if curr == goal:
             path = []
-            curr_p = current
-            while curr_p in came_from:
-                path.append(curr_p)
-                curr_p = came_from[curr_p]
+            c = curr
+            while c in came_from:
+                path.append(c)
+                c = came_from[c]
             path.append(start)
             path.reverse()
-            elapsed = (time.perf_counter() - start_time) * 1000
-            goal_msg = f"<span class='log-accept'>[GOAL REACHED] Distance: {g_score[goal]}m</span>"
-            trace_steps.append({
-                "current": goal,
-                "visited": list(visited_nodes),
-                "rejected": list(rejected_edges),
-                "path": path,
-                "log": goal_msg
+            dt = (time.perf_counter() - t0) * 1000
+            steps.append({
+                "curr": goal, "vis": list(visited), "rej": list(rejected), "path": path,
+                "msg": f"<span class='badge-goal'>GOAL</span> Optimal route found ({g[goal]}m)"
             })
-            return path, g_score[goal], visited_nodes, elapsed, trace_steps
+            return path, g[goal], visited, dt, steps
 
-        for neighbor, weight in get_all_neighbors(current):
-            is_blocked = (current, neighbor) in blocked_corridors or (neighbor, current) in blocked_corridors
-            if is_blocked:
-                if (current, neighbor) not in rejected_edges and (neighbor, current) not in rejected_edges:
-                    rejected_edges.append((current, neighbor))
-                rej_msg = f"<span class='log-reject'>[REJECTED ❌] {current} → {neighbor} BLOCKED!</span>"
-                trace_steps.append({
-                    "current": current,
-                    "visited": list(visited_nodes),
-                    "rejected": list(rejected_edges),
-                    "path": [],
-                    "log": rej_msg
+        for nxt, w in get_neighbors(curr):
+            if (curr, nxt) in blocked or (nxt, curr) in blocked:
+                if (curr, nxt) not in rejected and (nxt, curr) not in rejected:
+                    rejected.append((curr, nxt))
+                steps.append({
+                    "curr": curr, "vis": list(visited), "rej": list(rejected), "path": [],
+                    "msg": f"<span class='badge-reject'>BLOCKED</span> {ROOMS[curr]['label']} → {ROOMS[nxt]['label']} closed!"
                 })
                 continue
 
-            tentative_g = g_score[current] + weight
-            if tentative_g < g_score[neighbor]:
-                came_from[neighbor] = current
-                g_score[neighbor] = tentative_g
-                f_val = tentative_g + heuristic(neighbor, goal)
-                heapq.heappush(open_set, (f_val, neighbor))
-                eval_msg = f"<span class='log-info'>[EVALUATE] <b>{neighbor}</b> → Valid (f={f_val:.1f})</span>"
-                trace_steps.append({
-                    "current": current,
-                    "visited": list(visited_nodes),
-                    "rejected": list(rejected_edges),
-                    "path": [],
-                    "log": eval_msg
-                })
+            new_g = g[curr] + w
+            if new_g < g[nxt]:
+                came_from[nxt] = curr
+                g[nxt] = new_g
+                f = new_g + heuristic(nxt, goal)
+                heapq.heappush(pq, (f, nxt))
 
-    elapsed = (time.perf_counter() - start_time) * 1000
-    fail_msg = "<span class='log-reject'>[FAILED ❌] All routes are blocked!</span>"
-    trace_steps.append({
-        "current": start,
-        "visited": list(visited_nodes),
-        "rejected": list(rejected_edges),
-        "path": [],
-        "log": fail_msg
+    dt = (time.perf_counter() - t0) * 1000
+    steps.append({
+        "curr": start, "vis": list(visited), "rej": list(rejected), "path": [],
+        "msg": "<span class='badge-reject'>FAILED</span> No open path to destination."
     })
-    return None, float('inf'), visited_nodes, elapsed, trace_steps
+    return None, float('inf'), visited, dt, steps
 
-def dijkstra_search(start, goal, blocked_corridors):
-    start_time = time.perf_counter()
+def dijkstra(start, goal, blocked):
+    t0 = time.perf_counter()
     pq = [(0, start)]
-    distances = {node: float('inf') for node in NODES}
-    distances[start] = 0
-    came_from = {}
-    visited = []
+    dist = {n: float('inf') for n in ROOMS}
+    dist[start] = 0
+    came_from, vis = {}, []
     while pq:
-        curr_dist, current = heapq.heappop(pq)
-        if current not in visited:
-            visited.append(current)
-        if current == goal:
+        d, curr = heapq.heappop(pq)
+        if curr not in vis: vis.append(curr)
+        if curr == goal:
             path = []
-            while current in came_from:
-                path.append(current)
-                current = came_from[current]
+            while curr in came_from:
+                path.append(curr)
+                curr = came_from[curr]
             path.append(start)
             path.reverse()
-            return path, distances[goal], visited, (time.perf_counter() - start_time) * 1000
-        for neighbor, weight in get_all_neighbors(current):
-            if (current, neighbor) in blocked_corridors or (neighbor, current) in blocked_corridors:
-                continue
-            if curr_dist + weight < distances[neighbor]:
-                distances[neighbor] = curr_dist + weight
-                came_from[neighbor] = current
-                heapq.heappush(pq, (distances[neighbor], neighbor))
-    return None, float('inf'), visited, (time.perf_counter() - start_time) * 1000
+            return path, dist[goal], vis, (time.perf_counter() - t0) * 1000
+        for nxt, w in get_neighbors(curr):
+            if (curr, nxt) in blocked or (nxt, curr) in blocked: continue
+            if d + w < dist[nxt]:
+                dist[nxt] = d + w
+                came_from[nxt] = curr
+                heapq.heappush(pq, (dist[nxt], nxt))
+    return None, float('inf'), vis, (time.perf_counter() - t0) * 1000
 
-def render_map(start_node, goal_node, current_agent_node, visited_nodes, blocked_corridors, rejected_edges, final_path):
+# --- 4. ULTRA-CLEAN ARCHITECTURAL FLOOR PLAN ---
+def draw_clean_blueprint(start_node, goal_node, agent_node, visited, blocked, rejected, path):
     fig = go.Figure()
+
+    # Subtle outer hospital floor boundary
+    fig.add_shape(
+        type="rect", x0=2, y0=3, x1=98, y1=93,
+        line=dict(color="#cbd5e1", width=2),
+        fillcolor="#f8fafc", layer="below"
+    )
+
+    # 1. Clean Hallway Lines
     for u, v, w in EDGES:
-        x0, y0 = NODES[u]
-        x1, y1 = NODES[v]
-        is_blocked = (u, v) in blocked_corridors or (v, u) in blocked_corridors
-        is_rejected_now = (u, v) in rejected_edges or (v, u) in rejected_edges
+        x0, y0 = ROOMS[u]["pos"]
+        x1, y1 = ROOMS[v]["pos"]
+        is_blk = (u, v) in blocked or (v, u) in blocked
+        is_rej = (u, v) in rejected or (v, u) in rejected
 
-        if is_rejected_now:
-            color, dash, width, label = "#dc2626", "dash", 5, "❌ REJECTED"
-        elif is_blocked:
-            color, dash, width, label = "#f87171", "dot", 3, "🚧 BLOCKED"
-        else:
-            color, dash, width, label = "#cbd5e1", "solid", 2.5, f"{w}m"
-
+        # Soft hallway base
         fig.add_trace(go.Scatter(
             x=[x0, x1], y=[y0, y1], mode="lines",
-            line=dict(color=color, width=width, dash=dash),
+            line=dict(color="#e2e8f0", width=10),
             hoverinfo="none", showlegend=False
         ))
-        fig.add_annotation(
-            x=(x0 + x1)/2, y=(y0 + y1)/2, text=label, showarrow=False,
-            font=dict(size=10, color="#b91c1c" if is_blocked else "#475569"),
-            bgcolor="rgba(255,255,255,0.85)"
+
+        if is_rej or is_blk:
+            fig.add_trace(go.Scatter(
+                x=[x0, x1], y=[y0, y1], mode="lines",
+                line=dict(color="#ef4444", width=3, dash="dot"),
+                hoverinfo="none", showlegend=False
+            ))
+            # Show small clean X only on blocked corridors
+            fig.add_annotation(
+                x=(x0+x1)/2, y=(y0+y1)/2, text="❌",
+                showarrow=False, font=dict(size=12),
+                bgcolor="#ffffff", borderpad=1
+            )
+        else:
+            # Show distance cleanly on hover instead of cluttering the map
+            fig.add_trace(go.Scatter(
+                x=[(x0+x1)/2], y=[(y0+y1)/2], mode="markers",
+                marker=dict(size=8, color="rgba(0,0,0,0)"),
+                hovertemplate=f"Corridor: {w} meters<extra></extra>",
+                showlegend=False
+            ))
+
+    # 2. Smooth Emerald Optimal Route
+    if path and len(path) > 1:
+        fig.add_trace(go.Scatter(
+            x=[ROOMS[n]["pos"][0] for n in path],
+            y=[ROOMS[n]["pos"][1] for n in path],
+            mode="lines",
+            line=dict(color="#10b981", width=7, shape="linear"),
+            hoverinfo="none", showlegend=False
+        ))
+
+    # 3. Minimalist Room Cards (Unified Clean White Palette)
+    rw, rh = 7.5, 8.5
+    for name, info in ROOMS.items():
+        cx, cy = info["pos"]
+        bg = "#ffffff"
+        border = "#cbd5e1"
+        bw = 1.8
+
+        if name == start_node:
+            bg, border, bw = "#eff6ff", "#2563eb", 3
+        elif name == goal_node:
+            bg, border, bw = "#fef2f2", "#dc2626", 3
+        elif path and name in path:
+            bg, border, bw = "#ecfdf5", "#10b981", 2.8
+        elif name in visited:
+            bg, border, bw = "#fffbeb", "#f59e0b", 2.2
+
+        fig.add_shape(
+            type="rect",
+            x0=cx - rw, y0=cy - rh, x1=cx + rw, y1=cy + rh,
+            line=dict(color=border, width=bw),
+            fillcolor=bg, layer="above"
         )
 
-    if final_path and len(final_path) > 1:
-        fig.add_trace(go.Scatter(
-            x=[NODES[n][0] for n in final_path],
-            y=[NODES[n][1] for n in final_path],
-            mode="lines", line=dict(color="#10b981", width=7),
-            showlegend=False
-        ))
+        # Clean Icon
+        fig.add_annotation(
+            x=cx, y=cy + 2.4, text=info["icon"],
+            showarrow=False, font=dict(size=22)
+        )
+        # Clean Short Label
+        fig.add_annotation(
+            x=cx, y=cy - 3.6, text=f"<b>{info['label']}</b>",
+            showarrow=False, font=dict(size=10, color="#1e293b", family="Segoe UI, Arial")
+        )
 
-    for node, (x, y) in NODES.items():
-        if node == goal_node:
-            color, size, symbol = "#dc2626", 20, "diamond"
-        elif node == start_node:
-            color, size, symbol = "#2563eb", 18, "square"
-        elif final_path and node in final_path:
-            color, size, symbol = "#10b981", 16, "circle"
-        elif node in visited_nodes:
-            color, size, symbol = "#f59e0b", 15, "circle"
-        else:
-            color, size, symbol = "#64748b", 13, "circle"
-
+    # 4. Sleek Moving AI Indicator
+    if agent_node:
+        ax, ay = ROOMS[agent_node]["pos"]
         fig.add_trace(go.Scatter(
-            x=[x], y=[y], mode="markers+text",
-            marker=dict(size=size, color=color, symbol=symbol, line=dict(width=2, color="white")),
-            text=[node], textposition="top center",
-            textfont=dict(size=10, color="#0f172a", family="Arial Black"),
-            hovertemplate=f"<b>{node}</b><extra></extra>",
-            showlegend=False
-        ))
-
-    if current_agent_node:
-        ax, ay = NODES[current_agent_node]
-        fig.add_trace(go.Scatter(
-            x=[ax], y=[ay], mode="markers+text",
-            marker=dict(size=26, color="#7c3aed", symbol="circle", line=dict(width=3, color="#fde047")),
-            text=["🤖 AI AGENT"], textposition="bottom center",
-            textfont=dict(size=11, color="#6d28d9", family="Arial Black"),
-            showlegend=False
+            x=[ax], y=[ay + 9.2], mode="markers+text",
+            marker=dict(size=14, color="#6366f1", symbol="triangle-down", line=dict(width=1.5, color="#ffffff")),
+            text=["AI Agent"], textposition="top center",
+            textfont=dict(size=10, color="#4f46e5", family="Segoe UI Black"),
+            hoverinfo="none", showlegend=False
         ))
 
     fig.update_layout(
-        title="🏥 Real-Time Hospital Environment & AI Agent Simulation",
-        xaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[0, 100]),
-        yaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[0, 90]),
-        plot_bgcolor="#f8fafc", height=540, margin=dict(l=10, r=10, t=45, b=10)
+        xaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[0, 100]),
+        yaxis=dict(showgrid=False, zeroline=False, showticklabels=False, range=[0, 98]),
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#ffffff",
+        height=510,
+        margin=dict(l=0, r=0, t=10, b=0)
     )
     return fig
 
-st.title("🏥 Smart Hospital Emergency Navigation System")
-st.markdown("**Live Interactive AI Agent Simulation** — Watch the agent explore corridors and compute optimal routes.")
+# --- 5. CLEAN HEADER & SIDEBAR ---
+st.title("🏥 MedNav AI — Smart Hospital Navigation")
+st.caption("Goal-Based Intelligent Agent • A* Heuristic Pathfinding & Dynamic Obstacle Re-Routing")
 
 with st.sidebar:
-    st.header("🎛️ Simulation Control Panel")
-    start_loc = st.selectbox("📍 Starting Point:", list(NODES.keys()), index=0)
-    mode = st.radio("🎯 Destination Mode:", ["By Medical Service", "By Department Name"])
-    if mode == "By Medical Service":
-        service = st.selectbox("Select Required Service:", list(SERVICE_MAP.keys()), index=1)
-        goal_loc = SERVICE_MAP[service]
+    st.header("Navigation Setup")
+    start_loc = st.selectbox("Current Location", list(ROOMS.keys()), index=0)
+    
+    search_by = st.radio("Search Destination By", ["Medical Service", "Department Name"], horizontal=True)
+    if search_by == "Medical Service":
+        svc = st.selectbox("Select Service", list(SERVICE_MAP.keys()), index=1)
+        goal_loc = SERVICE_MAP[svc]
     else:
-        goal_loc = st.selectbox("Select Department:", list(NODES.keys()), index=2)
+        goal_loc = st.selectbox("Select Department", list(ROOMS.keys()), index=2)
 
     st.divider()
-    st.header("🚧 Block Corridors")
-    edge_labels = [f"{u} <--> {v}" for u, v, _ in EDGES]
-    default_block = ["Reception & Triage <--> Emergency Ward (ER)"] if start_loc == "Main Entrance" and goal_loc == "Emergency Ward (ER)" else []
-    blocked_input = st.multiselect("Select Blocked Paths:", edge_labels, default=default_block)
-    blocked_set = set()
-    for b in blocked_input:
-        u, v = b.split(" <--> ")
-        blocked_set.add((u, v))
+    st.subheader("Obstacle Simulation")
+    edge_opts = [f"{u} ↔ {v}" for u, v, _ in EDGES]
+    default_blk = ["Reception & Triage ↔ Emergency Ward (ER)"] if start_loc == "Main Entrance" and goal_loc == "Emergency Ward (ER)" else []
+    blk_sel = st.multiselect("Block Corridors", edge_opts, default=default_blk)
+    blocked_set = {tuple(x.split(" ↔ ")) for x in blk_sel}
 
     st.divider()
-    sim_speed = st.slider("⏱️ Animation Speed (sec):", 0.2, 1.2, 0.5, 0.1)
-    run_sim = st.button("▶️ RUN LIVE AI SIMULATION", type="primary", use_container_width=True)
+    speed = st.slider("Simulation Speed (sec)", 0.2, 1.0, 0.4, 0.1)
+    run_btn = st.button("▶ Run Live Simulation", type="primary", use_container_width=True)
+
     st.divider()
-    st.info("👩‍💻 **Team:** Afrah Rasool (2510124) & Mahpara (2510136)")
+    st.caption("**Project Team:** Afrah Rasool (2510124) & Mahpara (2510136)")
 
-astar_path, astar_cost, astar_visited, astar_time, trace_steps = a_star_with_trace(start_loc, goal_loc, blocked_set)
-dijkstra_path, dijkstra_cost, dijkstra_visited, dijkstra_time = dijkstra_search(start_loc, goal_loc, blocked_set)
+# --- 6. EXECUTION & TABS ---
+astar_path, astar_cost, astar_vis, astar_ms, trace = a_star_trace(start_loc, goal_loc, blocked_set)
+dijk_path, dijk_cost, dijk_vis, dijk_ms = dijkstra(start_loc, goal_loc, blocked_set)
 
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("🎯 Target Goal", goal_loc)
-m2.metric("📏 Shortest Distance", f"{astar_cost} m" if astar_path else "Blocked")
-m3.metric("🔍 Nodes Visited", f"{len(astar_visited)} / {len(NODES)}")
-m4.metric("⚡ Compute Time", f"{astar_time:.3f} ms")
+# Clean Top KPIs
+c1, c2, c3, c4 = st.columns(4)
+c1.metric("Destination", f"{ROOMS[goal_loc]['icon']} {ROOMS[goal_loc]['label']}")
+c2.metric("Total Distance", f"{astar_cost} m" if astar_path else "Blocked")
+c3.metric("Rooms Explored", f"{len(astar_vis)} / {len(ROOMS)}")
+c4.metric("A* Compute Time", f"{astar_ms:.2f} ms")
 
-left_col, right_col = st.columns([1.65, 1])
-map_placeholder = left_col.empty()
+st.write("")
 
-with right_col:
-    st.subheader("🖥️ Live AI Agent Thinking Console")
-    console_placeholder = st.empty()
-    steps_placeholder = st.empty()
+tab1, tab2 = st.tabs(["🗺️ Interactive Floor Plan & Simulation", "📊 Algorithm Benchmark (A* vs Dijkstra)"])
 
-frame_id = 0
+with tab1:
+    map_col, side_col = st.columns([1.75, 1], gap="large")
+    map_slot = map_col.empty()
+    
+    with side_col:
+        st.markdown("**Agent Decision Feed**")
+        log_slot = st.empty()
+        st.write("")
+        dir_slot = st.empty()
 
-if run_sim:
-    logs_accumulated = []
-    for step in trace_steps:
-        frame_id += 1
-        logs_accumulated.append(step["log"])
-        fig = render_map(start_loc, goal_loc, step["current"], step["visited"], blocked_set, step["rejected"], step["path"])
-        map_placeholder.plotly_chart(fig, use_container_width=True, key=f"sim_frame_{frame_id}")
-        log_html = "<div class='console-box'>" + "<br>".join(logs_accumulated) + "</div>"
-        console_placeholder.markdown(log_html, unsafe_allow_html=True)
-        time.sleep(sim_speed)
-
-    if astar_path and len(astar_path) > 1:
-        for walk_node in astar_path:
-            frame_id += 1
-            logs_accumulated.append(f"<span class='log-accept'>[MOVING 🚶] Walking through <b>{walk_node}</b>...</span>")
-            fig = render_map(start_loc, goal_loc, walk_node, astar_visited, blocked_set, trace_steps[-1]["rejected"], astar_path)
-            map_placeholder.plotly_chart(fig, use_container_width=True, key=f"walk_frame_{frame_id}")
-            log_html = "<div class='console-box'>" + "<br>".join(logs_accumulated) + "</div>"
-            console_placeholder.markdown(log_html, unsafe_allow_html=True)
-            time.sleep(sim_speed * 0.8)
-else:
-    final_step = trace_steps[-1]
-    fig = render_map(start_loc, goal_loc, goal_loc if astar_path else start_loc, astar_visited, blocked_set, final_step["rejected"], astar_path)
-    map_placeholder.plotly_chart(fig, use_container_width=True, key="static_final_map")
-    all_logs = [s["log"] for s in trace_steps]
-    console_placeholder.markdown("<div class='console-box'>" + "<br>".join(all_logs) + "</div>", unsafe_allow_html=True)
-
-left_col.caption("🟦 Start | 🟥 Goal | 🟣 Live AI Agent | 🟠 Visited | 🟢 Optimal Path | ❌ Rejected")
-
-with steps_placeholder.container():
-    st.subheader("📋 Turn-by-Turn Directions")
-    if astar_path:
-        for i in range(len(astar_path) - 1):
-            u, v = astar_path[i], astar_path[i+1]
-            dist = next(w for x, y, w in EDGES if (x == u and y == v) or (x == v and y == u))
-            st.write(f"**{i+1}.** **{u}** $\\rightarrow$ **{v}** *({dist}m)*")
-        st.success(f"✅ Arrived at **{goal_loc}** ({astar_cost} meters)")
-    else:
-        st.error("🚨 No valid path exists! Unblock a corridor in the sidebar.")
-
-st.divider()
-st.subheader("📊 Proposal Evaluation: A* vs. Dijkstra's Algorithm")
-df_comp = pd.DataFrame({
-    "Metric": ["Algorithm Type", "Calculated Route", "Total Distance", "Nodes Visited", "Execution Time"],
-    "A* Search (Primary)": [
-        "Heuristic-Guided",
-        " → ".join(astar_path) if astar_path else "No Path",
-        f"{astar_cost} m" if astar_path else "∞",
-        f"{len(astar_visited)} nodes",
-        f"{astar_time:.4f} ms"
-    ],
-    "Dijkstra's Algorithm": [
-        "Uninformed Search",
-        " → ".join(dijkstra_path) if dijkstra_path else "No Path",
-        f"{dijkstra_cost} m" if dijkstra_path else "∞",
-        f"{len(dijkstra_visited)} nodes",
-        f"{dijkstra_time:.4f} ms"
-    ]
-})
-st.table(df_comp)
+    fid = 0
+    if run_btn:
+        logs = []
+        for s in trace:
+            fid += 1
+            logs.append(s["msg"])
+            fig = draw_clean_blueprint(start_loc, goal_loc, s["curr"], s["vis
