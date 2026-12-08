@@ -5,7 +5,6 @@ import time
 import plotly.graph_objects as go
 import pandas as pd
 
-# --- PAGE CONFIGURATION ---
 st.set_page_config(
     page_title="Smart Hospital Emergency Navigation AI",
     page_icon="🏥",
@@ -13,7 +12,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for Simulation Console & Modern UI
 st.markdown("""
     <style>
     .main { background-color: #f8fafc; }
@@ -43,7 +41,6 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# --- 1. HOSPITAL GRAPH & COORDINATES ---
 NODES = {
     "Main Entrance": (10, 10),
     "Reception & Triage": (25, 10),
@@ -104,42 +101,39 @@ def heuristic(node_a, node_b):
     x2, y2 = NODES[node_b]
     return round(math.hypot(x2 - x1, y2 - y1), 1)
 
-# --- 2. STEP-BY-STEP A* SIMULATION ENGINE ---
 def a_star_with_trace(start, goal, blocked_corridors):
     start_time = time.perf_counter()
     open_set = []
     heapq.heappush(open_set, (0, start))
-    
     came_from = {}
     g_score = {node: float('inf') for node in NODES}
     g_score[start] = 0
-    
     visited_nodes = []
     rejected_edges = []
-    trace_steps = []  # Stores every single frame for live animation
+    trace_steps = []
 
+    init_msg = f"<span class='log-info'>[INIT] Start: <b>{start}</b> | Goal: <b>{goal}</b></span>"
     trace_steps.append({
         "current": start,
         "visited": list(visited_nodes),
         "rejected": list(rejected_edges),
         "path": [],
-        "log": f"<span class='log-info'>[INIT] Agent initialized at <b>{start}</b>. Target: <b>{goal}</b></span>"
+        "log": init_msg
     })
 
     while open_set:
         _, current = heapq.heappop(open_set)
-        
         if current in visited_nodes:
             continue
-            
         visited_nodes.append(current)
         h_val = heuristic(current, goal)
+        visit_msg = f"<span class='log-visit'>[VISITING] <b>{current}</b> (g={g_score[current]}m, h={h_val}m)</span>"
         trace_steps.append({
             "current": current,
             "visited": list(visited_nodes),
             "rejected": list(rejected_edges),
             "path": [],
-            "log": f"<span class='log-visit'>[VISITING] Exploring <b>{current}</b> (g={g_score[current]}m, h={h_val}m)</span>"
+            "log": visit_msg
         })
 
         if current == goal:
@@ -150,29 +144,29 @@ def a_star_with_trace(start, goal, blocked_corridors):
                 curr_p = came_from[curr_p]
             path.append(start)
             path.reverse()
-            
             elapsed = (time.perf_counter() - start_time) * 1000
+            goal_msg = f"<span class='log-accept'>[GOAL REACHED] Distance: {g_score[goal]}m</span>"
             trace_steps.append({
                 "current": goal,
                 "visited": list(visited_nodes),
                 "rejected": list(rejected_edges),
                 "path": path,
-                "log": f"<span class='log-accept'>[GOAL REACHED] Optimal route found! Total Distance: {g_score[goal]}m</span>"
+                "log": goal_msg
             })
             return path, g_score[goal], visited_nodes, elapsed, trace_steps
 
         for neighbor, weight in get_all_neighbors(current):
             is_blocked = (current, neighbor) in blocked_corridors or (neighbor, current) in blocked_corridors
-            
             if is_blocked:
                 if (current, neighbor) not in rejected_edges and (neighbor, current) not in rejected_edges:
                     rejected_edges.append((current, neighbor))
+                rej_msg = f"<span class='log-reject'>[REJECTED ❌] {current} → {neighbor} BLOCKED!</span>"
                 trace_steps.append({
                     "current": current,
                     "visited": list(visited_nodes),
                     "rejected": list(rejected_edges),
                     "path": [],
-                    "log": f"<span class='log-reject'>[REJECTED ❌] Corridor {current} → {neighbor} is BLOCKED! Rerouting...</span>"
+                    "log": rej_msg
                 })
                 continue
 
@@ -182,21 +176,23 @@ def a_star_with_trace(start, goal, blocked_corridors):
                 g_score[neighbor] = tentative_g
                 f_val = tentative_g + heuristic(neighbor, goal)
                 heapq.heappush(open_set, (f_val, neighbor))
+                eval_msg = f"<span class='log-info'>[EVALUATE] <b>{neighbor}</b> → Valid (f={f_val:.1f})</span>"
                 trace_steps.append({
                     "current": current,
                     "visited": list(visited_nodes),
                     "rejected": list(rejected_edges),
                     "path": [],
-                    "log": f"<span class='log-info'>[EVALUATE] Checking neighbor <b>{neighbor}</b> → Valid (f-cost = {f_val:.1f})</span>"
+                    "log": eval_msg
                 })
 
     elapsed = (time.perf_counter() - start_time) * 1000
+    fail_msg = "<span class='log-reject'>[FAILED ❌] All routes are blocked!</span>"
     trace_steps.append({
         "current": start,
         "visited": list(visited_nodes),
         "rejected": list(rejected_edges),
         "path": [],
-        "log": "<span class='log-reject'>[FAILED ❌] All corridors to destination are blocked!</span>"
+        "log": fail_msg
     })
     return None, float('inf'), visited_nodes, elapsed, trace_steps
 
@@ -207,7 +203,6 @@ def dijkstra_search(start, goal, blocked_corridors):
     distances[start] = 0
     came_from = {}
     visited = []
-    
     while pq:
         curr_dist, current = heapq.heappop(pq)
         if current not in visited:
@@ -229,11 +224,8 @@ def dijkstra_search(start, goal, blocked_corridors):
                 heapq.heappush(pq, (distances[neighbor], neighbor))
     return None, float('inf'), visited, (time.perf_counter() - start_time) * 1000
 
-# --- 3. DYNAMIC FLOOR PLAN RENDERER ---
 def render_map(start_node, goal_node, current_agent_node, visited_nodes, blocked_corridors, rejected_edges, final_path):
     fig = go.Figure()
-
-    # Draw Corridors
     for u, v, w in EDGES:
         x0, y0 = NODES[u]
         x1, y1 = NODES[v]
@@ -241,40 +233,31 @@ def render_map(start_node, goal_node, current_agent_node, visited_nodes, blocked
         is_rejected_now = (u, v) in rejected_edges or (v, u) in rejected_edges
 
         if is_rejected_now:
-            color, dash, width = "#dc2626", "dash", 5
-            label = "❌ REJECTED"
+            color, dash, width, label = "#dc2626", "dash", 5, "❌ REJECTED"
         elif is_blocked:
-            color, dash, width = "#f87171", "dot", 3
-            label = "🚧 BLOCKED"
+            color, dash, width, label = "#f87171", "dot", 3, "🚧 BLOCKED"
         else:
-            color, dash, width = "#cbd5e1", "solid", 2.5
-            label = f"{w}m"
+            color, dash, width, label = "#cbd5e1", "solid", 2.5, f"{w}m"
 
         fig.add_trace(go.Scatter(
-            x=[x0, x1], y=[y0, y1],
-            mode="lines",
+            x=[x0, x1], y=[y0, y1], mode="lines",
             line=dict(color=color, width=width, dash=dash),
             hoverinfo="none", showlegend=False
         ))
-
         fig.add_annotation(
-            x=(x0 + x1)/2, y=(y0 + y1)/2,
-            text=label, showarrow=False,
+            x=(x0 + x1)/2, y=(y0 + y1)/2, text=label, showarrow=False,
             font=dict(size=10, color="#b91c1c" if is_blocked else "#475569"),
             bgcolor="rgba(255,255,255,0.85)"
         )
 
-    # Draw Final Optimal Green Path
     if final_path and len(final_path) > 1:
         fig.add_trace(go.Scatter(
             x=[NODES[n][0] for n in final_path],
             y=[NODES[n][1] for n in final_path],
-            mode="lines",
-            line=dict(color="#10b981", width=7),
-            name="Optimal Route", showlegend=False
+            mode="lines", line=dict(color="#10b981", width=7),
+            showlegend=False
         ))
 
-    # Draw Hospital Rooms (Nodes)
     for node, (x, y) in NODES.items():
         if node == goal_node:
             color, size, symbol = "#dc2626", 20, "diamond"
@@ -288,25 +271,20 @@ def render_map(start_node, goal_node, current_agent_node, visited_nodes, blocked
             color, size, symbol = "#64748b", 13, "circle"
 
         fig.add_trace(go.Scatter(
-            x=[x], y=[y],
-            mode="markers+text",
+            x=[x], y=[y], mode="markers+text",
             marker=dict(size=size, color=color, symbol=symbol, line=dict(width=2, color="white")),
-            text=[node],
-            textposition="top center",
+            text=[node], textposition="top center",
             textfont=dict(size=11, color="#0f172a", family="Arial Black"),
             hovertemplate=f"<b>{node}</b><extra></extra>",
             showlegend=False
         ))
 
-    # Draw Live Moving AI Agent Marker
     if current_agent_node:
         ax, ay = NODES[current_agent_node]
         fig.add_trace(go.Scatter(
-            x=[ax], y=[ay],
-            mode="markers+text",
+            x=[ax], y=[ay], mode="markers+text",
             marker=dict(size=26, color="#7c3aed", symbol="circle", line=dict(width=3, color="#fde047")),
-            text=["🤖 AI AGENT"],
-            textposition="bottom center",
+            text=["🤖 AI AGENT"], textposition="bottom center",
             textfont=dict(size=12, color="#6d28d9", family="Arial Black"),
             showlegend=False
         ))
@@ -315,12 +293,111 @@ def render_map(start_node, goal_node, current_agent_node, visited_nodes, blocked
         title="🏥 Real-Time Hospital Environment & AI Agent Simulation",
         xaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[2, 96]),
         yaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[2, 85]),
-        plot_bgcolor="#f8fafc",
-        height=520,
-        margin=dict(l=10, r=10, t=45, b=10)
+        plot_bgcolor="#f8fafc", height=520, margin=dict(l=10, r=10, t=45, b=10)
     )
     return fig
 
-# --- 4. SIDEBAR & CONTROLS ---
 st.title("🏥 Smart Hospital Emergency Navigation System")
-st.markdown("**Live Interactive AI Agent
+st.markdown("**Live Interactive AI Agent Simulation** — Watch the agent explore corridors and compute optimal routes.")
+
+with st.sidebar:
+    st.header("🎛️ Simulation Control Panel")
+    start_loc = st.selectbox("📍 Starting Point:", list(NODES.keys()), index=0)
+    mode = st.radio("🎯 Destination Mode:", ["By Medical Service", "By Department Name"])
+    if mode == "By Medical Service":
+        service = st.selectbox("Select Required Service:", list(SERVICE_MAP.keys()), index=1)
+        goal_loc = SERVICE_MAP[service]
+    else:
+        goal_loc = st.selectbox("Select Department:", list(NODES.keys()), index=2)
+
+    st.divider()
+    st.header("🚧 Block Corridors")
+    edge_labels = [f"{u} <--> {v}" for u, v, _ in EDGES]
+    default_block = ["Reception & Triage <--> Emergency Ward (ER)"] if start_loc == "Main Entrance" and goal_loc == "Emergency Ward (ER)" else []
+    blocked_input = st.multiselect("Select Blocked Paths:", edge_labels, default=default_block)
+    blocked_set = set()
+    for b in blocked_input:
+        u, v = b.split(" <--> ")
+        blocked_set.add((u, v))
+
+    st.divider()
+    sim_speed = st.slider("⏱️ Animation Speed (sec):", 0.2, 1.2, 0.5, 0.1)
+    run_sim = st.button("▶️ RUN LIVE AI SIMULATION", type="primary", use_container_width=True)
+    st.divider()
+    st.info("👩‍💻 **Team:** Afrah Rasool (2510124) & Mahpara (2510136)")
+
+astar_path, astar_cost, astar_visited, astar_time, trace_steps = a_star_with_trace(start_loc, goal_loc, blocked_set)
+dijkstra_path, dijkstra_cost, dijkstra_visited, dijkstra_time = dijkstra_search(start_loc, goal_loc, blocked_set)
+
+m1, m2, m3, m4 = st.columns(4)
+m1.metric("🎯 Target Goal", goal_loc)
+m2.metric("📏 Shortest Distance", f"{astar_cost} m" if astar_path else "Blocked")
+m3.metric("🔍 Nodes Visited", f"{len(astar_visited)} / {len(NODES)}")
+m4.metric("⚡ Compute Time", f"{astar_time:.3f} ms")
+
+left_col, right_col = st.columns([1.65, 1])
+map_placeholder = left_col.empty()
+
+with right_col:
+    st.subheader("🖥️ Live AI Agent Thinking Console")
+    console_placeholder = st.empty()
+    steps_placeholder = st.empty()
+
+if run_sim:
+    logs_accumulated = []
+    for step in trace_steps:
+        logs_accumulated.append(step["log"])
+        fig = render_map(start_loc, goal_loc, step["current"], step["visited"], blocked_set, step["rejected"], step["path"])
+        map_placeholder.plotly_chart(fig, use_container_width=True)
+        log_html = "<div class='console-box'>" + "<br>".join(logs_accumulated) + "</div>"
+        console_placeholder.markdown(log_html, unsafe_allow_html=True)
+        time.sleep(sim_speed)
+
+    if astar_path and len(astar_path) > 1:
+        for walk_node in astar_path:
+            logs_accumulated.append(f"<span class='log-accept'>[MOVING 🚶] Walking through <b>{walk_node}</b>...</span>")
+            fig = render_map(start_loc, goal_loc, walk_node, astar_visited, blocked_set, trace_steps[-1]["rejected"], astar_path)
+            map_placeholder.plotly_chart(fig, use_container_width=True)
+            log_html = "<div class='console-box'>" + "<br>".join(logs_accumulated) + "</div>"
+            console_placeholder.markdown(log_html, unsafe_allow_html=True)
+            time.sleep(sim_speed * 0.8)
+else:
+    final_step = trace_steps[-1]
+    fig = render_map(start_loc, goal_loc, goal_loc if astar_path else start_loc, astar_visited, blocked_set, final_step["rejected"], astar_path)
+    map_placeholder.plotly_chart(fig, use_container_width=True)
+    all_logs = [s["log"] for s in trace_steps]
+    console_placeholder.markdown("<div class='console-box'>" + "<br>".join(all_logs) + "</div>", unsafe_allow_html=True)
+
+left_col.caption("🟦 Start | 🟥 Goal | 🟣 Live AI Agent | 🟠 Visited | 🟢 Optimal Path | ❌ Rejected")
+
+with steps_placeholder.container():
+    st.subheader("📋 Turn-by-Turn Directions")
+    if astar_path:
+        for i in range(len(astar_path) - 1):
+            u, v = astar_path[i], astar_path[i+1]
+            dist = next(w for x, y, w in EDGES if (x == u and y == v) or (x == v and y == u))
+            st.write(f"**{i+1}.** **{u}** $\\rightarrow$ **{v}** *({dist}m)*")
+        st.success(f"✅ Arrived at **{goal_loc}** ({astar_cost} meters)")
+    else:
+        st.error("🚨 No valid path exists! Unblock a corridor in the sidebar.")
+
+st.divider()
+st.subheader("📊 Proposal Evaluation: A* vs. Dijkstra's Algorithm")
+df_comp = pd.DataFrame({
+    "Metric": ["Algorithm Type", "Calculated Route", "Total Distance", "Nodes Visited", "Execution Time"],
+    "A* Search (Primary)": [
+        "Heuristic-Guided",
+        " → ".join(astar_path) if astar_path else "No Path",
+        f"{astar_cost} m" if astar_path else "∞",
+        f"{len(astar_visited)} nodes",
+        f"{astar_time:.4f} ms"
+    ],
+    "Dijkstra's Algorithm": [
+        "Uninformed Search",
+        " → ".join(dijkstra_path) if dijkstra_path else "No Path",
+        f"{dijkstra_cost} m" if dijkstra_path else "∞",
+        f"{len(dijkstra_visited)} nodes",
+        f"{dijkstra_time:.4f} ms"
+    ]
+})
+st.table(df_comp)
