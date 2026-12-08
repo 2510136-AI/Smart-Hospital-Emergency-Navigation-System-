@@ -374,4 +374,54 @@ with tab1:
         for s in trace:
             fid += 1
             logs.append(s["msg"])
-            fig = draw_clean_blueprint(start_loc, goal_loc, s["curr"], s["vis
+            fig = draw_clean_blueprint(start_loc, goal_loc, s["curr"], s["vis"], blocked_set, s["rej"], s["path"])
+            map_slot.plotly_chart(fig, use_container_width=True, key=f"f_{fid}")
+            log_slot.markdown("<div class='log-panel'>" + "<br>".join(logs) + "</div>", unsafe_allow_html=True)
+            time.sleep(speed)
+
+        if astar_path and len(astar_path) > 1:
+            for node in astar_path:
+                fid += 1
+                logs.append(f"<span class='badge-move'>WALK</span> Entering <b>{ROOMS[node]['label']}</b>")
+                fig = draw_clean_blueprint(start_loc, goal_loc, node, astar_vis, blocked_set, trace[-1]["rej"], astar_path)
+                map_slot.plotly_chart(fig, use_container_width=True, key=f"w_{fid}")
+                log_slot.markdown("<div class='log-panel'>" + "<br>".join(logs) + "</div>", unsafe_allow_html=True)
+                time.sleep(speed * 0.7)
+    else:
+        last = trace[-1]
+        fig = draw_clean_blueprint(start_loc, goal_loc, goal_loc if astar_path else start_loc, astar_vis, blocked_set, last["rej"], astar_path)
+        map_slot.plotly_chart(fig, use_container_width=True, key="static_clean")
+        log_slot.markdown("<div class='log-panel'>" + "<br>".join([s["msg"] for s in trace]) + "</div>", unsafe_allow_html=True)
+
+    map_col.caption("🟦 **Blue:** Start &nbsp;|&nbsp; 🟥 **Red:** Destination &nbsp;|&nbsp; 🟨 **Amber:** Checked &nbsp;|&nbsp; 🟩 **Green:** Optimal Path &nbsp;|&nbsp; ❌ **Dotted Red:** Blocked")
+
+    with dir_slot.container():
+        st.markdown("**Turn-by-Turn Route**")
+        if astar_path:
+            route_str = " → ".join([f"{ROOMS[n]['icon']} {ROOMS[n]['label']}" for n in astar_path])
+            st.success(f"**Path:** {route_str} (**{astar_cost}m**)")
+        else:
+            st.error("No open route available. Please unblock a corridor.")
+
+with tab2:
+    st.markdown("### Performance & Optimality Verification")
+    st.write("Comparison of Heuristic-Guided **$A^*$ Search** against Uninformed **Dijkstra's Algorithm** on the current hospital graph:")
+    
+    bench_df = pd.DataFrame({
+        "Metric": ["Search Strategy", "Selected Route", "Total Path Cost", "Nodes Explored", "Execution Time"],
+        "A* Search (Primary Agent)": [
+            "Heuristic-Guided (Euclidean)",
+            " → ".join([ROOMS[n]['label'] for n in astar_path]) if astar_path else "Unreachable",
+            f"{astar_cost} meters" if astar_path else "∞",
+            f"{len(astar_vis)} rooms",
+            f"{astar_ms:.4f} ms"
+        ],
+        "Dijkstra's Algorithm (Baseline)": [
+            "Uninformed Uniform-Cost",
+            " → ".join([ROOMS[n]['label'] for n in dijk_path]) if dijk_path else "Unreachable",
+            f"{dijk_cost} meters" if dijk_path else "∞",
+            f"{len(dijk_vis)} rooms",
+            f"{dijk_ms:.4f} ms"
+        ]
+    })
+    st.dataframe(bench_df, use_container_width=True, hide_index=True)
