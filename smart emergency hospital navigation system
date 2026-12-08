@@ -1,0 +1,950 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyMwRKGI9/n/EvWj8GN0u6gS",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    },
+    "widgets": {
+      "application/vnd.jupyter.widget-state+json": {
+        "version_major": 2,
+        "version_minor": 0,
+        "state": {
+          "4bd3769c76c94ffeb3fa86a325fd2e29": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "DropdownModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_dom_classes": [],
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "DropdownModel",
+              "_options_labels": [
+                "Main Entrance",
+                "Reception",
+                "Emergency",
+                "Triage",
+                "Laboratory",
+                "Radiology",
+                "Pharmacy",
+                "Cardiology Ward",
+                "Surgery"
+              ],
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/controls",
+              "_view_module_version": "1.5.0",
+              "_view_name": "DropdownView",
+              "description": "Start:",
+              "description_tooltip": null,
+              "disabled": false,
+              "index": 0,
+              "layout": "IPY_MODEL_c338633dd52c4fe19eda5799f22abf97",
+              "style": "IPY_MODEL_f7ad23f50de844d3947bc9b8cbe4b5bb"
+            }
+          },
+          "c338633dd52c4fe19eda5799f22abf97": {
+            "model_module": "@jupyter-widgets/base",
+            "model_name": "LayoutModel",
+            "model_module_version": "1.2.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/base",
+              "_model_module_version": "1.2.0",
+              "_model_name": "LayoutModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "LayoutView",
+              "align_content": null,
+              "align_items": null,
+              "align_self": null,
+              "border": null,
+              "bottom": null,
+              "display": null,
+              "flex": null,
+              "flex_flow": null,
+              "grid_area": null,
+              "grid_auto_columns": null,
+              "grid_auto_flow": null,
+              "grid_auto_rows": null,
+              "grid_column": null,
+              "grid_gap": null,
+              "grid_row": null,
+              "grid_template_areas": null,
+              "grid_template_columns": null,
+              "grid_template_rows": null,
+              "height": null,
+              "justify_content": null,
+              "justify_items": null,
+              "left": null,
+              "margin": null,
+              "max_height": null,
+              "max_width": null,
+              "min_height": null,
+              "min_width": null,
+              "object_fit": null,
+              "object_position": null,
+              "order": null,
+              "overflow": null,
+              "overflow_x": null,
+              "overflow_y": null,
+              "padding": null,
+              "right": null,
+              "top": null,
+              "visibility": null,
+              "width": null
+            }
+          },
+          "f7ad23f50de844d3947bc9b8cbe4b5bb": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "DescriptionStyleModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "DescriptionStyleModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "StyleView",
+              "description_width": ""
+            }
+          },
+          "48276690c05540ca8c4fb1b7c0d8d27a": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "DropdownModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_dom_classes": [],
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "DropdownModel",
+              "_options_labels": [
+                "Emergency Department",
+                "Laboratory",
+                "Radiology",
+                "Pharmacy",
+                "Cardiology",
+                "Surgery"
+              ],
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/controls",
+              "_view_module_version": "1.5.0",
+              "_view_name": "DropdownView",
+              "description": "Destination:",
+              "description_tooltip": null,
+              "disabled": false,
+              "index": 0,
+              "layout": "IPY_MODEL_958991aa59b44549a033493d44faa0c3",
+              "style": "IPY_MODEL_1ac878364fc34ff188e96586f7c058e2"
+            }
+          },
+          "958991aa59b44549a033493d44faa0c3": {
+            "model_module": "@jupyter-widgets/base",
+            "model_name": "LayoutModel",
+            "model_module_version": "1.2.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/base",
+              "_model_module_version": "1.2.0",
+              "_model_name": "LayoutModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "LayoutView",
+              "align_content": null,
+              "align_items": null,
+              "align_self": null,
+              "border": null,
+              "bottom": null,
+              "display": null,
+              "flex": null,
+              "flex_flow": null,
+              "grid_area": null,
+              "grid_auto_columns": null,
+              "grid_auto_flow": null,
+              "grid_auto_rows": null,
+              "grid_column": null,
+              "grid_gap": null,
+              "grid_row": null,
+              "grid_template_areas": null,
+              "grid_template_columns": null,
+              "grid_template_rows": null,
+              "height": null,
+              "justify_content": null,
+              "justify_items": null,
+              "left": null,
+              "margin": null,
+              "max_height": null,
+              "max_width": null,
+              "min_height": null,
+              "min_width": null,
+              "object_fit": null,
+              "object_position": null,
+              "order": null,
+              "overflow": null,
+              "overflow_x": null,
+              "overflow_y": null,
+              "padding": null,
+              "right": null,
+              "top": null,
+              "visibility": null,
+              "width": null
+            }
+          },
+          "1ac878364fc34ff188e96586f7c058e2": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "DescriptionStyleModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "DescriptionStyleModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "StyleView",
+              "description_width": ""
+            }
+          },
+          "afba4381b0fe417db124f5903f7487e3": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "SelectMultipleModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_dom_classes": [],
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "SelectMultipleModel",
+              "_options_labels": [
+                "Main Entrance <-> Reception",
+                "Reception <-> Emergency",
+                "Reception <-> Pharmacy",
+                "Emergency <-> Triage",
+                "Triage <-> Radiology",
+                "Pharmacy <-> Laboratory",
+                "Laboratory <-> Radiology",
+                "Laboratory <-> Surgery",
+                "Radiology <-> Cardiology Ward",
+                "Surgery <-> Cardiology Ward"
+              ],
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/controls",
+              "_view_module_version": "1.5.0",
+              "_view_name": "SelectMultipleView",
+              "description": "road blocked:",
+              "description_tooltip": null,
+              "disabled": false,
+              "index": [],
+              "layout": "IPY_MODEL_28265368c9ed47b6942f292a794b821a",
+              "rows": 6,
+              "style": "IPY_MODEL_31cd83821add4fe28086370db48cec14"
+            }
+          },
+          "28265368c9ed47b6942f292a794b821a": {
+            "model_module": "@jupyter-widgets/base",
+            "model_name": "LayoutModel",
+            "model_module_version": "1.2.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/base",
+              "_model_module_version": "1.2.0",
+              "_model_name": "LayoutModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "LayoutView",
+              "align_content": null,
+              "align_items": null,
+              "align_self": null,
+              "border": null,
+              "bottom": null,
+              "display": null,
+              "flex": null,
+              "flex_flow": null,
+              "grid_area": null,
+              "grid_auto_columns": null,
+              "grid_auto_flow": null,
+              "grid_auto_rows": null,
+              "grid_column": null,
+              "grid_gap": null,
+              "grid_row": null,
+              "grid_template_areas": null,
+              "grid_template_columns": null,
+              "grid_template_rows": null,
+              "height": null,
+              "justify_content": null,
+              "justify_items": null,
+              "left": null,
+              "margin": null,
+              "max_height": null,
+              "max_width": null,
+              "min_height": null,
+              "min_width": null,
+              "object_fit": null,
+              "object_position": null,
+              "order": null,
+              "overflow": null,
+              "overflow_x": null,
+              "overflow_y": null,
+              "padding": null,
+              "right": null,
+              "top": null,
+              "visibility": null,
+              "width": "550px"
+            }
+          },
+          "31cd83821add4fe28086370db48cec14": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "DescriptionStyleModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "DescriptionStyleModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "StyleView",
+              "description_width": ""
+            }
+          },
+          "021317d024784241bbecadebb4257a98": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "RadioButtonsModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_dom_classes": [],
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "RadioButtonsModel",
+              "_options_labels": [
+                "A*",
+                "Dijkstra"
+              ],
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/controls",
+              "_view_module_version": "1.5.0",
+              "_view_name": "RadioButtonsView",
+              "description": "Algorithm:",
+              "description_tooltip": null,
+              "disabled": false,
+              "index": 0,
+              "layout": "IPY_MODEL_1857bc339cca446fb68705441c5cf371",
+              "style": "IPY_MODEL_85d72b16da5e44cea89e08fb0925b54c"
+            }
+          },
+          "1857bc339cca446fb68705441c5cf371": {
+            "model_module": "@jupyter-widgets/base",
+            "model_name": "LayoutModel",
+            "model_module_version": "1.2.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/base",
+              "_model_module_version": "1.2.0",
+              "_model_name": "LayoutModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "LayoutView",
+              "align_content": null,
+              "align_items": null,
+              "align_self": null,
+              "border": null,
+              "bottom": null,
+              "display": null,
+              "flex": null,
+              "flex_flow": null,
+              "grid_area": null,
+              "grid_auto_columns": null,
+              "grid_auto_flow": null,
+              "grid_auto_rows": null,
+              "grid_column": null,
+              "grid_gap": null,
+              "grid_row": null,
+              "grid_template_areas": null,
+              "grid_template_columns": null,
+              "grid_template_rows": null,
+              "height": null,
+              "justify_content": null,
+              "justify_items": null,
+              "left": null,
+              "margin": null,
+              "max_height": null,
+              "max_width": null,
+              "min_height": null,
+              "min_width": null,
+              "object_fit": null,
+              "object_position": null,
+              "order": null,
+              "overflow": null,
+              "overflow_x": null,
+              "overflow_y": null,
+              "padding": null,
+              "right": null,
+              "top": null,
+              "visibility": null,
+              "width": null
+            }
+          },
+          "85d72b16da5e44cea89e08fb0925b54c": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "DescriptionStyleModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "DescriptionStyleModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "StyleView",
+              "description_width": ""
+            }
+          },
+          "c660a5d062fc442ebed67bab092e7a87": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "ButtonModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_dom_classes": [],
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "ButtonModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/controls",
+              "_view_module_version": "1.5.0",
+              "_view_name": "ButtonView",
+              "button_style": "success",
+              "description": "find route",
+              "disabled": false,
+              "icon": "",
+              "layout": "IPY_MODEL_85d15f9e30244c3299aad8e92eecc757",
+              "style": "IPY_MODEL_5135e7ab036f4769ba5ebe0a71ab6df7",
+              "tooltip": ""
+            }
+          },
+          "85d15f9e30244c3299aad8e92eecc757": {
+            "model_module": "@jupyter-widgets/base",
+            "model_name": "LayoutModel",
+            "model_module_version": "1.2.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/base",
+              "_model_module_version": "1.2.0",
+              "_model_name": "LayoutModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "LayoutView",
+              "align_content": null,
+              "align_items": null,
+              "align_self": null,
+              "border": null,
+              "bottom": null,
+              "display": null,
+              "flex": null,
+              "flex_flow": null,
+              "grid_area": null,
+              "grid_auto_columns": null,
+              "grid_auto_flow": null,
+              "grid_auto_rows": null,
+              "grid_column": null,
+              "grid_gap": null,
+              "grid_row": null,
+              "grid_template_areas": null,
+              "grid_template_columns": null,
+              "grid_template_rows": null,
+              "height": null,
+              "justify_content": null,
+              "justify_items": null,
+              "left": null,
+              "margin": null,
+              "max_height": null,
+              "max_width": null,
+              "min_height": null,
+              "min_width": null,
+              "object_fit": null,
+              "object_position": null,
+              "order": null,
+              "overflow": null,
+              "overflow_x": null,
+              "overflow_y": null,
+              "padding": null,
+              "right": null,
+              "top": null,
+              "visibility": null,
+              "width": null
+            }
+          },
+          "5135e7ab036f4769ba5ebe0a71ab6df7": {
+            "model_module": "@jupyter-widgets/controls",
+            "model_name": "ButtonStyleModel",
+            "model_module_version": "1.5.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/controls",
+              "_model_module_version": "1.5.0",
+              "_model_name": "ButtonStyleModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "StyleView",
+              "button_color": null,
+              "font_weight": ""
+            }
+          },
+          "1dbcb61e2cce4c79817b4ee9f7957bf3": {
+            "model_module": "@jupyter-widgets/output",
+            "model_name": "OutputModel",
+            "model_module_version": "1.0.0",
+            "state": {
+              "_dom_classes": [],
+              "_model_module": "@jupyter-widgets/output",
+              "_model_module_version": "1.0.0",
+              "_model_name": "OutputModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/output",
+              "_view_module_version": "1.0.0",
+              "_view_name": "OutputView",
+              "layout": "IPY_MODEL_ff6c7df93c804877a17855a98ee7d694",
+              "msg_id": "",
+              "outputs": [
+                {
+                  "output_type": "stream",
+                  "name": "stdout",
+                  "text": [
+                    "✅ Route is found! Distance: 6.00 | Segments: 2\n",
+                    "Step 1: Main Entrance se Reception tak jaayein\n",
+                    "Step 2: Reception se Emergency tak jaayein\n",
+                    "Response time: 0.030 ms | Nodes explored: 3\n"
+                  ]
+                },
+                {
+                  "output_type": "display_data",
+                  "data": {
+                    "text/plain": "<Figure size 800x500 with 1 Axes>",
+                    "image/png": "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ZQYAAACAkSgzAAAAAIxEmQEAAABgJMoMAAAAACNRZgAAAAAYiTIDAAAAwEiUGQAAAABGoswAAAAAMBJlBgAAAICRKDMAAAAAjESZAQAAAGAkygwAAAAAI1FmAAAAABiJMgMAAADASJQZAAAAAEaizAAAAAAwEmUGAAAAgJEoMwAAAACMRJkBAAAAYCTKDAAAAAAjUWYAAAAAGIkyAwAAAMBIlBkAAAAARqLMAAAAADASZQYAAACAkSgzAAAAAIxEmQEAAABgJMoMAAAAACNRZgAAAAAYiTIDAAAAwEiUGQAAAABGoswAAAAAMBJlBgAAAICRKDMAAAAAjESZAQAAAGAkygwAAAAAI1FmAAAAABiJMgMAAADASJQZAAAAAEaizAAAAAAwEmUGAAAAgJEoMwAAAACMRJkBAAAAYCTKDAAAAAAjUWYAAAAAGIkyAwAAAMBIlBkAAAAARqLMAAAAADASZQYAAACAkSgzAAAAAIxEmQEAAABgJMoMAAAAACNRZgAAAAAYiTIDAAAAwEiUGQAAAABGoswAAAAAMBJlBgAAAICRKDMAAAAAjESZAQAAAGAkygwAAAAAI1FmAAAAABiJMgMAAADASJQZAAAAAEaizAAAAAAwEmUGAAAAgJEoMwAAAACMRJkBAAAAYCTKDAAAAAAjUWYAAAAAGIkyAwAAAMBIlBkAAAAARqLMAAAAADASZQYAAACAkSgzAAAAAIxEmQEAAABgJMoMAAAAACNRZgAAAAAYiTIDAAAAwEiUGQAAAABGoswAAAAAMBJlBgAAAICRKDMAAAAAjESZAQAAAGAkygwAAAAAI1FmAAAAABiJMgMAAADASJQZAAAAAEaizAAAAAAwEmUGAAAAgJEoMwAAAACMRJkBAAAAYCTKDAAAAAAjUWYAAAAAGIkyAwAAAMBIlBkAAAAARqLMAAAAADASZQYAAACAkSgzAAAAAIxEmQEAAABgJMoMAAAAACNRZgAAAAAYiTIDAAAAwEiUGQAAAABGoswAAAAAMBJlBgAAAICRKDMAAAAAjESZAQAAAGAkygwAAAAAI1FmAAAAABiJMgMAAADASJQZAAAAAEaizAAAAAAwEmUGAAAAgJEoMwAAAACMRJkBAAAAYCTKDAAAAAAjUWYAAAAAGIkyAwAAAMBIlBkAAAAARqLMAAAAADASZQYAAACAkSgzAAAAAIxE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\n"
+                  },
+                  "metadata": {}
+                }
+              ]
+            }
+          },
+          "ff6c7df93c804877a17855a98ee7d694": {
+            "model_module": "@jupyter-widgets/base",
+            "model_name": "LayoutModel",
+            "model_module_version": "1.2.0",
+            "state": {
+              "_model_module": "@jupyter-widgets/base",
+              "_model_module_version": "1.2.0",
+              "_model_name": "LayoutModel",
+              "_view_count": null,
+              "_view_module": "@jupyter-widgets/base",
+              "_view_module_version": "1.2.0",
+              "_view_name": "LayoutView",
+              "align_content": null,
+              "align_items": null,
+              "align_self": null,
+              "border": null,
+              "bottom": null,
+              "display": null,
+              "flex": null,
+              "flex_flow": null,
+              "grid_area": null,
+              "grid_auto_columns": null,
+              "grid_auto_flow": null,
+              "grid_auto_rows": null,
+              "grid_column": null,
+              "grid_gap": null,
+              "grid_row": null,
+              "grid_template_areas": null,
+              "grid_template_columns": null,
+              "grid_template_rows": null,
+              "height": null,
+              "justify_content": null,
+              "justify_items": null,
+              "left": null,
+              "margin": null,
+              "max_height": null,
+              "max_width": null,
+              "min_height": null,
+              "min_width": null,
+              "object_fit": null,
+              "object_position": null,
+              "order": null,
+              "overflow": null,
+              "overflow_x": null,
+              "overflow_y": null,
+              "padding": null,
+              "right": null,
+              "top": null,
+              "visibility": null,
+              "width": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/2510136-AI/Smart-Hospital-Emergency-Navigation-System-/blob/main/smart%20emergency%20hospital%20navigation%20system\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**MAP** **DATA**\n"
+      ],
+      "metadata": {
+        "id": "1Vw9PGqFrg1O"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import math, heapq, time\n",
+        "import networkx as nx\n",
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "LOCATIONS = {\n",
+        "    \"Main Entrance\": (0, 0), \"Reception\": (2, 0), \"Emergency\": (2, 4),\n",
+        "    \"Triage\": (4, 4), \"Laboratory\": (6, 0), \"Radiology\": (6, 3),\n",
+        "    \"Pharmacy\": (4, 0), \"Cardiology Ward\": (8, 3), \"Surgery\": (8, 0),\n",
+        "}\n",
+        "\n",
+        "CORRIDORS = [\n",
+        "    (\"Main Entrance\", \"Reception\"), (\"Reception\", \"Emergency\"),\n",
+        "    (\"Reception\", \"Pharmacy\"), (\"Emergency\", \"Triage\"),\n",
+        "    (\"Triage\", \"Radiology\"), (\"Pharmacy\", \"Laboratory\"),\n",
+        "    (\"Laboratory\", \"Radiology\"), (\"Laboratory\", \"Surgery\"),\n",
+        "    (\"Radiology\", \"Cardiology Ward\"), (\"Surgery\", \"Cardiology Ward\"),\n",
+        "]\n",
+        "\n",
+        "SERVICES = {\n",
+        "    \"Emergency Department\": \"Emergency\", \"Laboratory\": \"Laboratory\",\n",
+        "    \"Radiology\": \"Radiology\", \"Pharmacy\": \"Pharmacy\",\n",
+        "    \"Cardiology\": \"Cardiology Ward\", \"Surgery\": \"Surgery\",\n",
+        "}\n",
+        "\n",
+        "def distance(a, b):\n",
+        "    (x1, y1), (x2, y2) = LOCATIONS[a], LOCATIONS[b]\n",
+        "    return math.hypot(x2 - x1, y2 - y1)\n",
+        "\n",
+        "def build_graph(blocked=None):\n",
+        "    blocked = set() if blocked is None else {frozenset(b) for b in blocked}\n",
+        "    graph = {n: {} for n in LOCATIONS}\n",
+        "    for a, b in CORRIDORS:\n",
+        "        if frozenset((a, b)) in blocked:\n",
+        "            continue\n",
+        "        d = distance(a, b)\n",
+        "        graph[a][b] = d\n",
+        "        graph[b][a] = d\n",
+        "    return graph"
+      ],
+      "metadata": {
+        "id": "wBjmqkL6rn_3"
+      },
+      "execution_count": 8,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "\n",
+        "A* and Dijkstra\n"
+      ],
+      "metadata": {
+        "id": "tdoODnKlsFPp"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def a_star(graph, start, goal):\n",
+        "    open_set = [(distance(start, goal), 0, start, [start])]\n",
+        "    best = {start: 0}\n",
+        "    explored = 0\n",
+        "    while open_set:\n",
+        "        f, g, node, path = heapq.heappop(open_set)\n",
+        "        explored += 1\n",
+        "        if node == goal:\n",
+        "            return path, g, explored\n",
+        "        for nbr, w in graph[node].items():\n",
+        "            ng = g + w\n",
+        "            if ng < best.get(nbr, float(\"inf\")):\n",
+        "                best[nbr] = ng\n",
+        "                heapq.heappush(open_set, (ng + distance(nbr, goal), ng, nbr, path + [nbr]))\n",
+        "    return None, float(\"inf\"), explored\n",
+        "\n",
+        "def dijkstra(graph, start, goal):\n",
+        "    open_set = [(0, start, [start])]\n",
+        "    best = {start: 0}\n",
+        "    explored = 0\n",
+        "    while open_set:\n",
+        "        g, node, path = heapq.heappop(open_set)\n",
+        "        explored += 1\n",
+        "        if node == goal:\n",
+        "            return path, g, explored\n",
+        "        for nbr, w in graph[node].items():\n",
+        "            ng = g + w\n",
+        "            if ng < best.get(nbr, float(\"inf\")):\n",
+        "                best[nbr] = ng\n",
+        "                heapq.heappush(open_set, (ng, nbr, path + [nbr]))\n",
+        "    return None, float(\"inf\"), explored\n",
+        "\n",
+        "def directions(path):\n",
+        "    return [f\"Step {i}: {path[i-1]} se {path[i]} tak jaayein\" for i in range(1, len(path))]"
+      ],
+      "metadata": {
+        "id": "JsGiOmpnsNHk"
+      },
+      "execution_count": 9,
+      "outputs": []
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Interface (dropdowns + button)\n"
+      ],
+      "metadata": {
+        "id": "TiuMtEwVsO3-"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import ipywidgets as widgets\n",
+        "from IPython.display import display, clear_output\n",
+        "\n",
+        "start_dd = widgets.Dropdown(options=list(LOCATIONS), description=\"Start:\")\n",
+        "service_dd = widgets.Dropdown(options=list(SERVICES), description=\"Destination:\")\n",
+        "labels = [f\"{a} <-> {b}\" for a, b in CORRIDORS]\n",
+        "blocked_sel = widgets.SelectMultiple(options=labels, rows=6,\n",
+        "                description=\"road blocked:\", layout=widgets.Layout(width=\"550px\"))\n",
+        "algo_rb = widgets.RadioButtons(options=[\"A*\", \"Dijkstra\"], description=\"Algorithm:\")\n",
+        "btn = widgets.Button(description=\"find route\", button_style=\"success\")\n",
+        "out = widgets.Output()\n",
+        "\n",
+        "def on_click(b):\n",
+        "    with out:\n",
+        "        clear_output()\n",
+        "        start = start_dd.value\n",
+        "        goal = SERVICES[service_dd.value]\n",
+        "        blocked = [CORRIDORS[labels.index(l)] for l in blocked_sel.value]\n",
+        "        graph = build_graph(blocked)\n",
+        "\n",
+        "        algo = a_star if algo_rb.value == \"A*\" else dijkstra\n",
+        "        t0 = time.perf_counter()\n",
+        "        path, cost, explored = algo(graph, start, goal)\n",
+        "        ms = (time.perf_counter() - t0) * 1000\n",
+        "\n",
+        "        if path is None:\n",
+        "            print(\"❌ No route is found.\")\n",
+        "            return\n",
+        "\n",
+        "        print(f\"✅ Route is found! Distance: {cost:.2f} | Segments: {len(path)-1}\")\n",
+        "        for line in directions(path):\n",
+        "            print(line)\n",
+        "        print(f\"Response time: {ms:.3f} ms | Nodes explored: {explored}\")\n",
+        "\n",
+        "        G = nx.Graph(CORRIDORS)\n",
+        "        plt.figure(figsize=(8, 5))\n",
+        "        nx.draw(G, LOCATIONS, with_labels=True, node_color=\"lightblue\",\n",
+        "                node_size=1800, font_size=8)\n",
+        "        if blocked:\n",
+        "            nx.draw_networkx_edges(G, LOCATIONS, edgelist=blocked,\n",
+        "                                   edge_color=\"red\", style=\"dashed\", width=2)\n",
+        "        nx.draw_networkx_edges(G, LOCATIONS, edgelist=list(zip(path, path[1:])),\n",
+        "                               edge_color=\"green\", width=4)\n",
+        "        plt.show()\n",
+        "\n",
+        "btn.on_click(on_click)\n",
+        "display(start_dd, service_dd, blocked_sel, algo_rb, btn, out)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 762,
+          "referenced_widgets": [
+            "4bd3769c76c94ffeb3fa86a325fd2e29",
+            "c338633dd52c4fe19eda5799f22abf97",
+            "f7ad23f50de844d3947bc9b8cbe4b5bb",
+            "48276690c05540ca8c4fb1b7c0d8d27a",
+            "958991aa59b44549a033493d44faa0c3",
+            "1ac878364fc34ff188e96586f7c058e2",
+            "afba4381b0fe417db124f5903f7487e3",
+            "28265368c9ed47b6942f292a794b821a",
+            "31cd83821add4fe28086370db48cec14",
+            "021317d024784241bbecadebb4257a98",
+            "1857bc339cca446fb68705441c5cf371",
+            "85d72b16da5e44cea89e08fb0925b54c",
+            "c660a5d062fc442ebed67bab092e7a87",
+            "85d15f9e30244c3299aad8e92eecc757",
+            "5135e7ab036f4769ba5ebe0a71ab6df7",
+            "1dbcb61e2cce4c79817b4ee9f7957bf3",
+            "ff6c7df93c804877a17855a98ee7d694"
+          ]
+        },
+        "id": "uMTnpMRbsUZt",
+        "outputId": "bf86142a-5595-46f2-ee5b-6c45dfa634fb"
+      },
+      "execution_count": 10,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "Dropdown(description='Start:', options=('Main Entrance', 'Reception', 'Emergency', 'Triage', 'Laboratory', 'Ra…"
+            ],
+            "application/vnd.jupyter.widget-view+json": {
+              "version_major": 2,
+              "version_minor": 0,
+              "model_id": "4bd3769c76c94ffeb3fa86a325fd2e29"
+            }
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "Dropdown(description='Destination:', options=('Emergency Department', 'Laboratory', 'Radiology', 'Pharmacy', '…"
+            ],
+            "application/vnd.jupyter.widget-view+json": {
+              "version_major": 2,
+              "version_minor": 0,
+              "model_id": "48276690c05540ca8c4fb1b7c0d8d27a"
+            }
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "SelectMultiple(description='road blocked:', layout=Layout(width='550px'), options=('Main Entrance <-> Receptio…"
+            ],
+            "application/vnd.jupyter.widget-view+json": {
+              "version_major": 2,
+              "version_minor": 0,
+              "model_id": "afba4381b0fe417db124f5903f7487e3"
+            }
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "RadioButtons(description='Algorithm:', options=('A*', 'Dijkstra'), value='A*')"
+            ],
+            "application/vnd.jupyter.widget-view+json": {
+              "version_major": 2,
+              "version_minor": 0,
+              "model_id": "021317d024784241bbecadebb4257a98"
+            }
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "Button(button_style='success', description='find route', style=ButtonStyle())"
+            ],
+            "application/vnd.jupyter.widget-view+json": {
+              "version_major": 2,
+              "version_minor": 0,
+              "model_id": "c660a5d062fc442ebed67bab092e7a87"
+            }
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "Output()"
+            ],
+            "application/vnd.jupyter.widget-view+json": {
+              "version_major": 2,
+              "version_minor": 0,
+              "model_id": "1dbcb61e2cce4c79817b4ee9f7957bf3"
+            }
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "Test cases"
+      ],
+      "metadata": {
+        "id": "lBcqxVbCsZIl"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def is_valid(graph, path, goal):\n",
+        "    return path[-1] == goal and all(b in graph[a] for a, b in zip(path, path[1:]))\n",
+        "\n",
+        "tests = [\n",
+        "    (\"Main Entrance\", \"Emergency Department\", []),\n",
+        "    (\"Main Entrance\", \"Laboratory\", []),\n",
+        "    (\"Reception\", \"Cardiology\", []),\n",
+        "    (\"Main Entrance\", \"Radiology\", [(\"Laboratory\", \"Radiology\")]),\n",
+        "    (\"Pharmacy\", \"Surgery\", [(\"Laboratory\", \"Surgery\")]),\n",
+        "]\n",
+        "\n",
+        "passed = 0\n",
+        "for s, svc, blocked in tests:\n",
+        "    g = build_graph(blocked)\n",
+        "    goal = SERVICES[svc]\n",
+        "    p1, c1, _ = a_star(g, s, goal)\n",
+        "    p2, c2, _ = dijkstra(g, s, goal)\n",
+        "    ok = p1 is not None and is_valid(g, p1, goal) and abs(c1 - c2) < 1e-9\n",
+        "    passed += ok\n",
+        "    print(f\"{'PASS' if ok else 'FAIL'}: {s} -> {svc} blocked={blocked} cost={c1:.2f}\")\n",
+        "\n",
+        "print(f\"\\nSuccess rate: {passed}/{len(tests)} = {100*passed/len(tests):.0f}%\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "q9EXL5WOsb5M",
+        "outputId": "439d84bc-4f8a-40e0-b5d1-5e8ca6327b65"
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "PASS: Main Entrance -> Emergency Department blocked=[] cost=6.00\n",
+            "PASS: Main Entrance -> Laboratory blocked=[] cost=6.00\n",
+            "PASS: Reception -> Cardiology blocked=[] cost=9.00\n",
+            "PASS: Main Entrance -> Radiology blocked=[('Laboratory', 'Radiology')] cost=10.24\n",
+            "PASS: Pharmacy -> Surgery blocked=[('Laboratory', 'Surgery')] cost=10.00\n",
+            "\n",
+            "Success rate: 5/5 = 100%\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
