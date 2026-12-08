@@ -42,18 +42,18 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 NODES = {
-    "Main Entrance": (10, 10),
-    "Reception & Triage": (25, 10),
-    "Emergency Ward (ER)": (45, 10),
-    "Ambulance Bay": (65, 10),
-    "Pharmacy": (25, 30),
-    "Central Corridor A": (45, 30),
-    "Radiology & X-Ray": (70, 30),
-    "Pathology Lab": (25, 55),
-    "Central Corridor B": (45, 55),
-    "ICU": (70, 55),
-    "Cardiology Ward": (45, 75),
-    "Operation Theater (OT)": (85, 70)
+    "Main Entrance": (8, 12),
+    "Reception & Triage": (28, 12),
+    "Emergency Ward (ER)": (50, 12),
+    "Ambulance Bay": (74, 12),
+    "Pharmacy": (28, 35),
+    "Central Corridor A": (50, 35),
+    "Radiology & X-Ray": (76, 35),
+    "Pathology Lab": (28, 60),
+    "Central Corridor B": (50, 60),
+    "ICU": (76, 60),
+    "Cardiology Ward": (50, 80),
+    "Operation Theater (OT)": (88, 76)
 }
 
 SERVICE_MAP = {
@@ -274,7 +274,7 @@ def render_map(start_node, goal_node, current_agent_node, visited_nodes, blocked
             x=[x], y=[y], mode="markers+text",
             marker=dict(size=size, color=color, symbol=symbol, line=dict(width=2, color="white")),
             text=[node], textposition="top center",
-            textfont=dict(size=11, color="#0f172a", family="Arial Black"),
+            textfont=dict(size=10, color="#0f172a", family="Arial Black"),
             hovertemplate=f"<b>{node}</b><extra></extra>",
             showlegend=False
         ))
@@ -285,15 +285,15 @@ def render_map(start_node, goal_node, current_agent_node, visited_nodes, blocked
             x=[ax], y=[ay], mode="markers+text",
             marker=dict(size=26, color="#7c3aed", symbol="circle", line=dict(width=3, color="#fde047")),
             text=["🤖 AI AGENT"], textposition="bottom center",
-            textfont=dict(size=12, color="#6d28d9", family="Arial Black"),
+            textfont=dict(size=11, color="#6d28d9", family="Arial Black"),
             showlegend=False
         ))
 
     fig.update_layout(
         title="🏥 Real-Time Hospital Environment & AI Agent Simulation",
-        xaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[2, 96]),
-        yaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[2, 85]),
-        plot_bgcolor="#f8fafc", height=520, margin=dict(l=10, r=10, t=45, b=10)
+        xaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[0, 100]),
+        yaxis=dict(showgrid=True, gridcolor="#e2e8f0", zeroline=False, showticklabels=False, range=[0, 90]),
+        plot_bgcolor="#f8fafc", height=540, margin=dict(l=10, r=10, t=45, b=10)
     )
     return fig
 
@@ -343,28 +343,32 @@ with right_col:
     console_placeholder = st.empty()
     steps_placeholder = st.empty()
 
+frame_id = 0
+
 if run_sim:
     logs_accumulated = []
     for step in trace_steps:
+        frame_id += 1
         logs_accumulated.append(step["log"])
         fig = render_map(start_loc, goal_loc, step["current"], step["visited"], blocked_set, step["rejected"], step["path"])
-        map_placeholder.plotly_chart(fig, use_container_width=True)
+        map_placeholder.plotly_chart(fig, use_container_width=True, key=f"sim_frame_{frame_id}")
         log_html = "<div class='console-box'>" + "<br>".join(logs_accumulated) + "</div>"
         console_placeholder.markdown(log_html, unsafe_allow_html=True)
         time.sleep(sim_speed)
 
     if astar_path and len(astar_path) > 1:
         for walk_node in astar_path:
+            frame_id += 1
             logs_accumulated.append(f"<span class='log-accept'>[MOVING 🚶] Walking through <b>{walk_node}</b>...</span>")
             fig = render_map(start_loc, goal_loc, walk_node, astar_visited, blocked_set, trace_steps[-1]["rejected"], astar_path)
-            map_placeholder.plotly_chart(fig, use_container_width=True)
+            map_placeholder.plotly_chart(fig, use_container_width=True, key=f"walk_frame_{frame_id}")
             log_html = "<div class='console-box'>" + "<br>".join(logs_accumulated) + "</div>"
             console_placeholder.markdown(log_html, unsafe_allow_html=True)
             time.sleep(sim_speed * 0.8)
 else:
     final_step = trace_steps[-1]
     fig = render_map(start_loc, goal_loc, goal_loc if astar_path else start_loc, astar_visited, blocked_set, final_step["rejected"], astar_path)
-    map_placeholder.plotly_chart(fig, use_container_width=True)
+    map_placeholder.plotly_chart(fig, use_container_width=True, key="static_final_map")
     all_logs = [s["log"] for s in trace_steps]
     console_placeholder.markdown("<div class='console-box'>" + "<br>".join(all_logs) + "</div>", unsafe_allow_html=True)
 
