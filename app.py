@@ -4,10 +4,37 @@ import time
 import streamlit as st
 import plotly.graph_objects as go
 
-st.set_page_config(page_title="MedNav AI", page_icon="🏥", layout="wide")
+st.set_page_config(
+    page_title="Smart Hospital Emergency Navigation System",
+    page_icon="🏥",
+    layout="wide",
+)
+
+# ---------- LOOK & FEEL ----------
+st.markdown("""
+<style>
+.block-container { padding-top: 1.2rem; }
+.hero {
+    background: linear-gradient(90deg, #0f766e 0%, #0e7490 60%, #1d4ed8 100%);
+    padding: 22px 28px; border-radius: 12px; color: white; margin-bottom: 18px;
+}
+.hero h1 { color: white; margin: 0; font-size: 28px; font-weight: 700; }
+.hero p { color: #d1fae5; margin: 6px 0 0 0; font-size: 14px; }
+div[data-testid="stMetric"] {
+    background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #0f766e;
+    padding: 12px 16px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+div[data-testid="stMetric"] label { color: #475569; }
+.step-card {
+    background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 6px; color: #134e4a; font-size: 14px;
+}
+.legend { font-size: 13px; color: #475569; }
+section[data-testid="stSidebar"] { background-color: #f0fdfa; }
+</style>
+""", unsafe_allow_html=True)
 
 # ---------- 1. HOSPITAL MAP (graph) ----------
-# Room -> (x, y) position on the floor plan
 ROOMS = {
     "Main Entrance": (14, 16), "Reception & Triage": (38, 16),
     "Emergency Ward": (62, 16), "Ambulance Bay": (86, 16),
@@ -17,7 +44,14 @@ ROOMS = {
     "Cardiology": (62, 80), "Operation Theater": (86, 80),
 }
 
-# Corridors. Cost of each corridor = straight-line distance between its rooms.
+ICONS = {
+    "Main Entrance": "🚪", "Reception & Triage": "📋", "Emergency Ward": "🚨",
+    "Ambulance Bay": "🚑", "Pharmacy": "💊", "Hub A": "🧭", "Radiology": "🩻",
+    "ICU": "💓", "Pathology Lab": "🔬", "Hub B": "🧭", "Cardiology": "❤️",
+    "Operation Theater": "🏥",
+}
+
+# Cost of each corridor = straight-line distance between its two rooms
 EDGES = [
     ("Main Entrance", "Reception & Triage"), ("Reception & Triage", "Emergency Ward"),
     ("Emergency Ward", "Ambulance Bay"),
@@ -29,7 +63,6 @@ EDGES = [
     ("Radiology", "Cardiology"), ("ICU", "Operation Theater"),
 ]
 
-# Requested service -> destination room
 SERVICES = {
     "General Help / Registration": "Reception & Triage",
     "Emergency / Trauma": "Emergency Ward",
@@ -89,90 +122,15 @@ def search(start, goal, blocked, use_heuristic=True):
 # ---------- 3. MAP DRAWING ----------
 def draw_map(start, goal, path, explored, blocked):
     fig = go.Figure()
+
+    # hospital floor background
+    fig.add_shape(type="rect", x0=2, y0=2, x1=98, y1=96, layer="below",
+                  line=dict(color="#99f6e4", width=2), fillcolor="#f8fafc")
+
+    # corridors
     for u, v in EDGES:
         (x0, y0), (x1, y1) = ROOMS[u], ROOMS[v]
         is_blocked = frozenset((u, v)) in blocked
         fig.add_trace(go.Scatter(
             x=[x0, x1], y=[y0, y1], mode="lines", hoverinfo="none", showlegend=False,
-            line=dict(color="red" if is_blocked else "#cbd5e1",
-                      width=4, dash="dot" if is_blocked else "solid")))
-    if path and len(path) > 1:
-        fig.add_trace(go.Scatter(
-            x=[ROOMS[n][0] for n in path], y=[ROOMS[n][1] for n in path],
-            mode="lines", hoverinfo="none", showlegend=False,
-            line=dict(color="#10b981", width=8)))
-
-    def color(n):
-        if n == start: return "#2563eb"      # blue
-        if n == goal: return "#dc2626"       # red
-        if path and n in path: return "#10b981"  # green
-        if n in explored: return "#f59e0b"   # amber
-        return "#94a3b8"                     # grey
-
-    fig.add_trace(go.Scatter(
-        x=[p[0] for p in ROOMS.values()], y=[p[1] for p in ROOMS.values()],
-        mode="markers+text", text=list(ROOMS), textposition="bottom center",
-        marker=dict(size=28, color=[color(n) for n in ROOMS],
-                    line=dict(width=2, color="white")),
-        hoverinfo="text", showlegend=False))
-    fig.update_layout(
-        height=480, margin=dict(l=0, r=0, t=10, b=0),
-        xaxis=dict(visible=False, range=[0, 100]),
-        yaxis=dict(visible=False, range=[100, 0]))
-    return fig
-
-
-# ---------- 4. USER INTERFACE ----------
-st.title("🏥 MedNav AI - Smart Hospital Navigation")
-st.caption("Goal-based agent using A* search. Navigation support only - no medical diagnosis.")
-
-with st.sidebar:
-    st.header("Input")
-    start = st.selectbox("Where are you now?", list(ROOMS))
-    service = st.selectbox("What do you need?", list(SERVICES))
-    corridor_labels = {f"{u} ↔ {v}": (u, v) for u, v in EDGES}
-    chosen = st.multiselect("Blocked corridors (for testing)", list(corridor_labels))
-    st.caption("Team: Afrah Rasool (2510124) & Mahpara (2510136)")
-
-# ---------- 5. AGENT: Perceive -> Interpret -> Plan -> Act ----------
-# Perceive + Interpret: read input, map service to goal room
-goal = SERVICES[service]
-blocked = {frozenset(corridor_labels[c]) for c in chosen}   # Update: blocked corridors
-
-# Plan: A* (main) and Dijkstra (comparison)
-t0 = time.perf_counter()
-path, cost, a_explored = search(start, goal, blocked, use_heuristic=True)
-ms = (time.perf_counter() - t0) * 1000
-d_path, d_cost, d_explored = search(start, goal, blocked, use_heuristic=False)
-
-# Act: show result
-map_col, info_col = st.columns([2, 1], gap="large")
-
-with map_col:
-    st.plotly_chart(draw_map(start, goal, path, a_explored, blocked))
-    st.caption("🟦 Start | 🟥 Destination | 🟩 Route | 🟧 Rooms checked | Red dotted = blocked")
-
-with info_col:
-    if path is None:
-        st.error("No route found. Please unblock a corridor.")
-    elif start == goal:
-        st.success("You are already at your destination.")
-    else:
-        st.success(f"Route found: {cost:.1f} units, {len(path) - 1} segments")
-        st.subheader("Directions")
-        for i, (a, b) in enumerate(zip(path, path[1:]), 1):
-            st.write(f"{i}. {a} → {b} ({dist(a, b):.0f} units)")
-
-        # Evaluation checks (from the proposal)
-        valid = path[-1] == goal and all(b in list(neighbors(a, blocked)) for a, b in zip(path, path[1:]))
-        optimal = abs(cost - d_cost) < 1e-9
-        st.write(f"Route valid: {'✅' if valid else '❌'}")
-        st.write(f"A* cost equals Dijkstra cost (optimal): {'✅' if optimal else '❌'}")
-        st.write(f"Response time: {ms:.3f} ms")
-
-        st.subheader("A* vs Dijkstra")
-        st.table({
-            "Algorithm": ["A*", "Dijkstra"],
-            "Cost": [round(cost, 1), round(d_cost, 1)],
-            "Rooms explored": [len(a_explored), len(d_explored)],
-        })
+            line=dict(color="#ef4444" if is_blocked else "#cbd5e1",
