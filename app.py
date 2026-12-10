@@ -134,3 +134,126 @@ def draw_map(start, goal, path, explored, blocked):
         fig.add_trace(go.Scatter(
             x=[x0, x1], y=[y0, y1], mode="lines", hoverinfo="none", showlegend=False,
             line=dict(color="#ef4444" if is_blocked else "#cbd5e1",
+                      width=4 if is_blocked else 9,
+                      dash="dot" if is_blocked else "solid")))
+        if is_blocked:
+            fig.add_annotation(x=(x0 + x1) / 2, y=(y0 + y1) / 2, text="❌",
+                               showarrow=False, font=dict(size=15), bgcolor="white")
+
+    # route
+    if path and len(path) > 1:
+        fig.add_trace(go.Scatter(
+            x=[ROOMS[n][0] for n in path], y=[ROOMS[n][1] for n in path],
+            mode="lines", hoverinfo="none", showlegend=False,
+            line=dict(color="#10b981", width=8)))
+
+    def color(n):
+        if n == start: return "#2563eb"
+        if n == goal: return "#dc2626"
+        if path and n in path: return "#10b981"
+        if n in explored: return "#f59e0b"
+        return "#94a3b8"
+
+    names = list(ROOMS)
+    fig.add_trace(go.Scatter(
+        x=[ROOMS[n][0] for n in names], y=[ROOMS[n][1] for n in names],
+        mode="markers", hoverinfo="text", showlegend=False,
+        hovertext=names,
+        marker=dict(size=44, color=[color(n) for n in names],
+                    line=dict(width=3, color="white"))))
+
+    # icons inside nodes + names below
+    for n in names:
+        x, y = ROOMS[n]
+        fig.add_annotation(x=x, y=y, text=ICONS[n], showarrow=False, font=dict(size=20))
+        fig.add_annotation(x=x, y=y + 8, text=f"<b>{n}</b>", showarrow=False,
+                           font=dict(size=11, color="#0f172a"))
+
+    fig.update_layout(
+        height=500, margin=dict(l=0, r=0, t=5, b=0),
+        paper_bgcolor="white", plot_bgcolor="white",
+        xaxis=dict(visible=False, range=[0, 100]),
+        yaxis=dict(visible=False, range=[100, 0]))
+    return fig
+
+
+# ---------- 4. HEADER & SIDEBAR ----------
+st.markdown("""
+<div class="hero">
+  <h1>🏥 Smart Hospital Emergency Navigation System</h1>
+  <p>Goal-based intelligent agent using A* search &nbsp;|&nbsp;
+     Navigation support only - no medical diagnosis</p>
+</div>
+""", unsafe_allow_html=True)
+
+with st.sidebar:
+    st.header("🧭 Navigation Setup")
+    start = st.selectbox("Where are you now?", list(ROOMS))
+    service = st.selectbox("What service do you need?", list(SERVICES), index=1)
+    corridor_labels = {f"{u} ↔ {v}": (u, v) for u, v in EDGES}
+    chosen = st.multiselect("Blocked corridors (for testing)", list(corridor_labels))
+    st.divider()
+    st.caption("**Project Team**")
+    st.caption("Afrah Rasool (2510124)")
+    st.caption("Mahpara (2510136)")
+    st.caption("Introduction to Artificial Intelligence")
+
+# ---------- 5. AGENT: Perceive -> Interpret -> Plan -> Act ----------
+# Perceive + Interpret: read input, map the service to a goal room
+goal = SERVICES[service]
+# Update: blocked corridors are removed from the graph
+blocked = {frozenset(corridor_labels[c]) for c in chosen}
+
+# Plan: A* (main agent) and Dijkstra (comparison)
+t0 = time.perf_counter()
+path, cost, a_explored = search(start, goal, blocked, use_heuristic=True)
+ms = (time.perf_counter() - t0) * 1000
+d_path, d_cost, d_explored = search(start, goal, blocked, use_heuristic=False)
+
+# Act: show result
+k1, k2, k3, k4 = st.columns(4)
+k1.metric("Destination", f"{ICONS[goal]} {goal}")
+k2.metric("Distance", f"{cost:.1f} units" if path else "Blocked")
+k3.metric("Segments", len(path) - 1 if path else "-")
+k4.metric("Response time", f"{ms:.2f} ms")
+
+st.write("")
+map_col, info_col = st.columns([2, 1], gap="large")
+
+with map_col:
+    st.subheader("🗺️ Hospital Floor Plan")
+    st.plotly_chart(draw_map(start, goal, path, a_explored, blocked),
+                    use_container_width=True)
+    st.markdown(
+        "<div class='legend'>🟦 Start &nbsp;|&nbsp; 🟥 Destination &nbsp;|&nbsp; "
+        "🟩 Route &nbsp;|&nbsp; 🟧 Rooms checked &nbsp;|&nbsp; ❌ Blocked corridor</div>",
+        unsafe_allow_html=True)
+
+with info_col:
+    st.subheader("📍 Directions")
+    if path is None:
+        st.error("No route found. Please unblock a corridor.")
+    elif start == goal:
+        st.success("You are already at your destination.")
+    else:
+        for i, (a, b) in enumerate(zip(path, path[1:]), 1):
+            st.markdown(
+                f"<div class='step-card'><b>Step {i}:</b> {a} → {b} "
+                f"({dist(a, b):.0f} units)</div>", unsafe_allow_html=True)
+        st.success(f"You will reach {goal} in {len(path) - 1} segments.")
+
+        # Evaluation checks (from the proposal)
+        valid = path[-1] == goal and all(
+            b in list(neighbors(a, blocked)) for a, b in zip(path, path[1:]))
+        optimal = abs(cost - d_cost) < 1e-9
+
+        st.subheader("✅ Evaluation")
+        st.write(f"Route valid: {'✅' if valid else '❌'}")
+        st.write(f"A* cost = Dijkstra cost (optimal): {'✅' if optimal else '❌'}")
+
+        st.subheader("⚖️ A* vs Dijkstra")
+        st.table({
+            "Algorithm": ["A*", "Dijkstra"],
+            "Cost": [round(cost, 1), round(d_cost, 1)],
+            "Rooms explored": [len(a_explored), len(d_explored)],
+        })
